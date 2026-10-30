@@ -2,10 +2,14 @@ package com.example.plusfair.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+val ForestGreen = Color(0xFF28613E)
+val DeepForest = Color(0xFF153824)
+val MintContainer = Color(0xFFDDEFE2)
+val SageGreen = Color(0xFF53695A)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val AppBackground = Color(0xFFF8FAF6)
+val AppSurface = Color(0xFFFFFFFF)
+val SoftGreenSurface = Color(0xFFEDF3ED)
+val WarmSand = Color(0xFFF1EBDD)
+val Ink = Color(0xFF1D211E)
+val MutedInk = Color(0xFF4E5851)
