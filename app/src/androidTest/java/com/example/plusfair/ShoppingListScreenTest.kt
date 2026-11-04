@@ -8,7 +8,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.room3.Room
@@ -57,6 +56,7 @@ class ShoppingListScreenTest {
 
     @Test
     fun addPurchaseEditAndDeleteProduct() {
+        composeRule.onNodeWithTag("open_add_product").performClick()
         composeRule.onNodeWithTag("add_product_name").performTextReplacement("Arroz")
         composeRule.onNodeWithTag("add_product_quantity").performTextReplacement("2,5")
         composeRule.onNodeWithTag("add_unit_selector").performClick()
@@ -72,7 +72,7 @@ class ShoppingListScreenTest {
             runBlocking { database.productDao().getAll().first().single().purchased }
         }
 
-        scrollToTag("edit_$productId")
+        openRowMenu(productId)
         composeRule.onNodeWithTag("edit_$productId").performClick()
         composeRule.onNodeWithTag("edit_product_name")
             .performTextReplacement("Arroz integral")
@@ -83,7 +83,7 @@ class ShoppingListScreenTest {
         val edited = runBlocking { database.productDao().getAll().first().single() }
         check(edited.quantity == 3.0 && edited.unit == "kg" && edited.purchased)
 
-        scrollToTag("delete_$productId")
+        openRowMenu(productId)
         composeRule.onNodeWithTag("delete_$productId").performClick()
         composeRule.onNodeWithTag("confirm_delete").performClick()
         composeRule.onNodeWithText("Sua lista está vazia").assertIsDisplayed()
@@ -103,9 +103,8 @@ class ShoppingListScreenTest {
         waitForText("Arroz")
         waitForText("Leite")
 
-        composeRule.onNodeWithTag("delete_all_products")
-            .performScrollTo()
-            .performClick()
+        composeRule.onNodeWithTag("trip_menu").performClick()
+        composeRule.onNodeWithTag("delete_all_products").performClick()
         composeRule.onNodeWithTag("confirm_delete_all").performClick()
 
         composeRule.onNodeWithText("Sua lista está vazia").assertIsDisplayed()
@@ -141,7 +140,6 @@ class ShoppingListScreenTest {
         val savedArroz = savedTrip.items.single { it.name == "Arroz" }
         val savedLeite = savedTrip.items.single { it.name == "Leite" }
 
-        scrollToTag("open_history")
         composeRule.onNodeWithTag("open_history").performClick()
         composeRule.onNodeWithTag("history_trip_${savedTrip.trip.id}").performClick()
         composeRule.onNodeWithTag("reuse_item_${savedLeite.id}").performClick()
@@ -164,10 +162,32 @@ class ShoppingListScreenTest {
         check(unchangedHistory.items.single { it.name == "Arroz" }.quantity == 2.0)
         check(unchangedHistory.items.single { it.name == "Arroz" }.purchased)
 
+        composeRule.onNodeWithTag("tab_current").performClick()
         scrollToTag("prepare_next_trip")
         composeRule.onNodeWithTag("prepare_next_trip").performClick()
         composeRule.onNodeWithText("Continuar minha feira").assertIsDisplayed().performClick()
         check(runBlocking { database.productDao().getAllOnce().single().name == "Arroz" })
+    }
+
+    @Test
+    fun largeShoppingListScrollsToEveryItemAndActions() {
+        val manyProducts = (1..120).map { index ->
+            Product(
+                name = "Produto $index com nome grande para validar o cartão",
+                quantity = index.toDouble(),
+                unit = "un"
+            )
+        }
+        runBlocking { database.productDao().insertAll(manyProducts) }
+
+        val firstInsertedId = runBlocking {
+            database.productDao().getAllOnce().minBy(Product::id).id
+        }
+        scrollToTag("purchased_$firstInsertedId")
+        composeRule.onNodeWithTag("purchased_$firstInsertedId").assertIsDisplayed()
+
+        scrollToTag("complete_trip")
+        composeRule.onNodeWithTag("complete_trip").assertIsDisplayed()
     }
 
     private fun waitForText(text: String) {
@@ -175,6 +195,11 @@ class ShoppingListScreenTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    private fun openRowMenu(productId: Int) {
+        scrollToTag("more_$productId")
+        composeRule.onNodeWithTag("more_$productId").performClick()
     }
 
     private fun scrollToTag(tag: String) {
