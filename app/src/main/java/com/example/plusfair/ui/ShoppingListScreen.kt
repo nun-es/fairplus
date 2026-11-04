@@ -1,6 +1,11 @@
 package com.example.plusfair.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -16,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.plusfair.data.Product
 import com.example.plusfair.data.ShoppingTripWithItems
@@ -30,6 +36,7 @@ import com.example.plusfair.ui.components.unitOptionFor
 import com.example.plusfair.ui.designsystem.PfAlertDialog
 import com.example.plusfair.ui.designsystem.PfButton
 import com.example.plusfair.ui.designsystem.PfButtonStyle
+import com.example.plusfair.ui.designsystem.PfIcons
 import com.example.plusfair.ui.designsystem.PfSnackbarHost
 import com.example.plusfair.ui.screens.CurrentTripScreen
 import com.example.plusfair.ui.screens.HistoryScreen
@@ -168,9 +175,29 @@ fun ShoppingListScreen(
         bottomBar = {
             PfBottomBar(
                 selected = currentTab,
-                onSelect = { tab = it.name },
-                onAdd = { showAddSheet = true }
+                onSelect = { tab = it.name }
             )
+        },
+        floatingActionButton = {
+            if (currentTab == PfTab.Current) {
+                FloatingActionButton(
+                    onClick = { showAddSheet = true },
+                    modifier = Modifier.testTag("open_add_product"),
+                    shape = RoundedCornerShape(16.dp),
+                    containerColor = PfColors.Accent,
+                    contentColor = PfColors.OnAccent,
+                    elevation = FloatingActionButtonDefaults.elevation(
+                        defaultElevation = 2.dp,
+                        pressedElevation = 4.dp
+                    )
+                ) {
+                    Icon(
+                        imageVector = PfIcons.Plus,
+                        contentDescription = "Adicionar produto",
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
         },
         containerColor = PfColors.Background
     ) { innerPadding ->
@@ -300,7 +327,7 @@ fun ShoppingListScreen(
                 PfButton(
                     text = "Cancelar",
                     onClick = { productToDelete = null },
-                    style = PfButtonStyle.Ghost
+                    style = PfButtonStyle.Text
                 )
             }
         ) {
@@ -328,7 +355,7 @@ fun ShoppingListScreen(
                 PfButton(
                     text = "Cancelar",
                     onClick = { showDeleteAllDialog = false },
-                    style = PfButtonStyle.Ghost,
+                    style = PfButtonStyle.Text,
                     enabled = !isDeletingAll
                 )
             }

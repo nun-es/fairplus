@@ -9,6 +9,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -18,42 +20,41 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-private val PfColorScheme = darkColorScheme(
-    primary = PfColors.Accent,
-    onPrimary = PfColors.OnAccent,
-    primaryContainer = PfColors.AccentContainer,
-    onPrimaryContainer = PfColors.Accent,
-    secondary = PfColors.AccentBlue,
-    onSecondary = PfColors.OnAccent,
-    secondaryContainer = PfColors.SurfaceHigh,
-    onSecondaryContainer = PfColors.TextPrimary,
-    tertiary = PfColors.Warning,
-    background = PfColors.Background,
-    onBackground = PfColors.TextPrimary,
-    surface = PfColors.Surface,
-    onSurface = PfColors.TextPrimary,
-    surfaceVariant = PfColors.SurfaceHigh,
-    onSurfaceVariant = PfColors.TextSecondary,
-    surfaceContainerLowest = PfColors.Background,
-    surfaceContainerLow = PfColors.Surface,
-    surfaceContainer = PfColors.SurfaceRaised,
-    surfaceContainerHigh = PfColors.SurfaceHigh,
-    surfaceContainerHighest = PfColors.SurfaceHigh,
-    error = PfColors.Danger,
-    onError = PfColors.OnAccent,
-    errorContainer = PfColors.DangerContainer,
-    onErrorContainer = PfColors.Danger,
-    outline = PfColors.HairlineStrong,
-    outlineVariant = PfColors.Hairline,
-    scrim = PfColors.Scrim
+private fun colorSchemeFor(p: PfPalette) = (if (p.isDark) darkColorScheme() else lightColorScheme()).copy(
+    primary = p.accent,
+    onPrimary = p.onAccent,
+    primaryContainer = p.accentContainer,
+    onPrimaryContainer = p.accent,
+    secondary = p.accent,
+    onSecondary = p.onAccent,
+    secondaryContainer = p.surfaceHigh,
+    onSecondaryContainer = p.textPrimary,
+    background = p.background,
+    onBackground = p.textPrimary,
+    surface = p.surface,
+    onSurface = p.textPrimary,
+    surfaceVariant = p.surfaceHigh,
+    onSurfaceVariant = p.textSecondary,
+    surfaceContainerLowest = p.background,
+    surfaceContainerLow = p.surface,
+    surfaceContainer = p.surface,
+    surfaceContainerHigh = p.surfaceHigh,
+    surfaceContainerHighest = p.surfaceHigh,
+    error = p.danger,
+    onError = p.onAccent,
+    errorContainer = p.dangerContainer,
+    onErrorContainer = p.danger,
+    outline = p.outline,
+    outlineVariant = p.divider,
+    scrim = p.scrim
 )
 
 /** Escala de raios de borda. */
 object PfRadius {
-    val Small = 10.dp
-    val Medium = 14.dp
-    val Large = 20.dp
-    val Sheet = 24.dp
+    val Small = 8.dp
+    val Medium = 12.dp
+    val Large = 16.dp
+    val Sheet = 20.dp
 }
 
 /** Escala de espaçamento (grade de 4dp). */
@@ -108,9 +109,14 @@ fun PlusFairTheme(
         }.getOrDefault(false)
     }
 
-    CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
+    val palette = if (isSystemInDarkTheme()) PfDarkPalette else PfLightPalette
+
+    CompositionLocalProvider(
+        LocalReduceMotion provides reduceMotion,
+        LocalPfPalette provides palette
+    ) {
         MaterialTheme(
-            colorScheme = PfColorScheme,
+            colorScheme = colorSchemeFor(palette),
             typography = Typography,
             shapes = PfShapes,
             content = content

@@ -1,6 +1,6 @@
 package com.example.plusfair.ui.components
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
@@ -46,11 +47,10 @@ import com.example.plusfair.data.ShoppingTripWithItems
 import com.example.plusfair.ui.designsystem.PfAlertDialog
 import com.example.plusfair.ui.designsystem.PfButton
 import com.example.plusfair.ui.designsystem.PfButtonStyle
-import com.example.plusfair.ui.designsystem.PfCard
+import com.example.plusfair.ui.designsystem.PfDivider
 import com.example.plusfair.ui.designsystem.PfCheck
 import com.example.plusfair.ui.designsystem.PfIconButton
 import com.example.plusfair.ui.designsystem.PfIcons
-import com.example.plusfair.ui.designsystem.PfProgressBar
 import com.example.plusfair.ui.editableQuantity
 import com.example.plusfair.ui.formatTripDate
 import com.example.plusfair.ui.theme.PfColors
@@ -58,57 +58,54 @@ import com.example.plusfair.ui.theme.PfNumeric
 import com.example.plusfair.ui.theme.PfRadius
 import com.example.plusfair.ui.theme.PfSpace
 
-/** Cartão de uma feira concluída, na aba Histórico. */
+/** Linha de uma feira concluída, na aba Histórico. */
 @Composable
-fun TripHistoryCard(
+fun TripHistoryRow(
     trip: ShoppingTripWithItems,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val total = trip.items.size
     val bought = trip.items.count { it.purchased }
-    PfCard(
-        onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("history_trip_${trip.trip.id}")
-    ) {
-        Column(
-            modifier = Modifier.padding(PfSpace.L),
-            verticalArrangement = Arrangement.spacedBy(PfSpace.M)
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .testTag("history_trip_${trip.trip.id}")
+                .padding(horizontal = PfSpace.Screen, vertical = PfSpace.M),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = formatTripDate(trip.trip.completedAt),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = PfColors.TextPrimary
+                )
+                Text(
+                    text = "$total ${if (total == 1) "produto" else "produtos"} · $bought comprados",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PfColors.TextSecondary
+                )
+                val preview = trip.orderedItems.take(3).joinToString(", ") { it.name }
+                if (preview.isNotEmpty()) {
                     Text(
-                        text = formatTripDate(trip.trip.completedAt),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = PfColors.TextPrimary
-                    )
-                    Text(
-                        text = "$total ${if (total == 1) "produto" else "produtos"} · $bought comprados",
+                        text = preview + if (total > 3) " e mais ${total - 3}" else "",
                         style = MaterialTheme.typography.bodySmall,
-                        color = PfColors.TextSecondary
+                        color = PfColors.TextTertiary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                Icon(
-                    imageVector = PfIcons.ArrowRight,
-                    contentDescription = "Reutilizar esta feira",
-                    modifier = Modifier.size(18.dp),
-                    tint = PfColors.TextSecondary
-                )
             }
-            PfProgressBar(progress = if (total == 0) 0f else bought.toFloat() / total)
-            val preview = trip.orderedItems.take(3).joinToString(" · ") { it.name }
-            if (preview.isNotEmpty()) {
-                Text(
-                    text = preview + if (total > 3) " · +${total - 3}" else "",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = PfColors.TextTertiary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Icon(
+                imageVector = PfIcons.ArrowRight,
+                contentDescription = "Reutilizar esta feira",
+                modifier = Modifier.size(18.dp),
+                tint = PfColors.TextTertiary
+            )
         }
+        PfDivider(modifier = Modifier.padding(start = PfSpace.Screen))
     }
 }
 
@@ -135,7 +132,7 @@ fun CompleteTripDialog(
             PfButton(
                 text = "Continuar minha feira",
                 onClick = onDismiss,
-                style = PfButtonStyle.Ghost,
+                style = PfButtonStyle.Text,
                 enabled = !isCompleting
             )
         }
@@ -221,7 +218,7 @@ fun PrepareNextTripDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Próxima feira",
+                            text = "Reusar feira",
                             style = MaterialTheme.typography.headlineMedium,
                             color = PfColors.TextPrimary
                         )
@@ -252,7 +249,7 @@ fun PrepareNextTripDialog(
                             tripItems.forEach { item -> selectedIds[item.id] = true }
                             showSelectionError = false
                         },
-                        style = PfButtonStyle.Ghost,
+                        style = PfButtonStyle.Text,
                         enabled = !isStarting,
                         minHeight = 40.dp
                     )
@@ -262,7 +259,7 @@ fun PrepareNextTripDialog(
                             selectedIds.clear()
                             showSelectionError = false
                         },
-                        style = PfButtonStyle.Ghost,
+                        style = PfButtonStyle.Text,
                         enabled = !isStarting,
                         minHeight = 40.dp
                     )
@@ -276,7 +273,7 @@ fun PrepareNextTripDialog(
                         horizontal = PfSpace.Screen,
                         vertical = PfSpace.XS
                     ),
-                    verticalArrangement = Arrangement.spacedBy(PfSpace.XS + 2.dp)
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     items(
                         items = tripItems,
@@ -305,8 +302,7 @@ fun PrepareNextTripDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(BorderStroke(1.dp, PfColors.Hairline))
-                        .background(PfColors.Surface)
+                        .background(PfColors.Background)
                         .padding(PfSpace.Screen),
                     verticalArrangement = Arrangement.spacedBy(PfSpace.S)
                 ) {
@@ -354,23 +350,9 @@ private fun ReusableProductRow(
     onSelectedChange: (Boolean) -> Unit,
     onQuantityChange: (String) -> Unit
 ) {
-    val shape = RoundedCornerShape(PfRadius.Medium)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                if (selected) PfColors.Surface else PfColors.Background,
-                shape
-            )
-            .border(
-                1.dp,
-                if (hasError) PfColors.Danger else PfColors.Hairline,
-                shape
-            )
-            .padding(end = PfSpace.M)
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.heightIn(min = 56.dp),
+            modifier = Modifier.heightIn(min = 52.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             PfCheck(
@@ -395,7 +377,15 @@ private fun ReusableProductRow(
                     .width(64.dp)
                     .heightIn(min = 36.dp)
                     .alpha(if (selected) 1f else 0.4f)
-                    .background(PfColors.SurfaceHigh, RoundedCornerShape(PfRadius.Small))
+                    .background(
+                        PfColors.SurfaceHigh,
+                        RoundedCornerShape(PfRadius.Small)
+                    )
+                    .border(
+                        1.5.dp,
+                        if (hasError) PfColors.Danger else Color.Transparent,
+                        RoundedCornerShape(PfRadius.Small)
+                    )
                     .padding(horizontal = PfSpace.S),
                 contentAlignment = Alignment.Center
             ) {
@@ -405,10 +395,9 @@ private fun ReusableProductRow(
                     modifier = Modifier.testTag("reuse_quantity_${item.id}"),
                     enabled = enabled && selected,
                     singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    textStyle = PfNumeric.copy(
                         color = PfColors.TextPrimary,
-                        textAlign = TextAlign.Center,
-                        fontFamily = PfNumeric.fontFamily
+                        textAlign = TextAlign.Center
                     ),
                     cursorBrush = SolidColor(PfColors.Accent),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
@@ -417,8 +406,8 @@ private fun ReusableProductRow(
             Text(
                 text = item.unit,
                 modifier = Modifier
-                    .width(48.dp)
-                    .padding(start = PfSpace.S),
+                    .width(56.dp)
+                    .padding(start = PfSpace.S, end = PfSpace.XS),
                 style = PfNumeric,
                 color = PfColors.TextSecondary,
                 maxLines = 1,
@@ -433,5 +422,6 @@ private fun ReusableProductRow(
                 color = PfColors.Danger
             )
         }
+        PfDivider(modifier = Modifier.padding(start = 48.dp))
     }
 }

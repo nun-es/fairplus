@@ -2,8 +2,9 @@ package com.example.plusfair.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,7 +17,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,17 +32,18 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.plusfair.data.Product
 import com.example.plusfair.ui.designsystem.PfCheck
+import com.example.plusfair.ui.designsystem.PfDivider
 import com.example.plusfair.ui.designsystem.PfIconButton
 import com.example.plusfair.ui.designsystem.PfIcons
-import com.example.plusfair.ui.designsystem.PfTag
 import com.example.plusfair.ui.formatQuantity
 import com.example.plusfair.ui.theme.PfColors
+import com.example.plusfair.ui.theme.PfNumeric
 import com.example.plusfair.ui.theme.PfRadius
 import com.example.plusfair.ui.theme.pfSpec
 
 /**
- * Linha compacta de produto (~56dp): marcador, nome, quantidade e menu de ações.
- * Tocar na linha alterna "comprado".
+ * Linha de produto direto sobre o fundo: marcador, nome, quantidade e menu ⋮.
+ * O divisor começa depois do marcador. Tocar na linha alterna "comprado".
  */
 @Composable
 fun ProductCard(
@@ -55,30 +56,22 @@ fun ProductCard(
     val quantity = remember(product.quantity) { formatQuantity(product.quantity) }
     var menuOpen by remember { mutableStateOf(false) }
 
-    val container by animateColorAsState(
-        targetValue = if (product.purchased) PfColors.Background else PfColors.Surface,
-        animationSpec = pfSpec(),
-        label = "rowContainer"
-    )
     val nameColor by animateColorAsState(
         targetValue = if (product.purchased) PfColors.TextTertiary else PfColors.TextPrimary,
         animationSpec = pfSpec(),
         label = "rowName"
     )
 
-    Surface(
-        onClick = { onPurchasedChange(!product.purchased) },
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize(pfSpec<IntSize>()),
-        shape = RoundedCornerShape(PfRadius.Medium),
-        color = container,
-        border = BorderStroke(1.dp, PfColors.Hairline)
+            .animateContentSize(pfSpec<IntSize>())
     ) {
         Row(
             modifier = Modifier
-                .heightIn(min = 56.dp)
-                .padding(start = 2.dp, end = 2.dp),
+                .fillMaxWidth()
+                .clickable { onPurchasedChange(!product.purchased) }
+                .heightIn(min = 52.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             PfCheck(
@@ -91,7 +84,7 @@ fun ProductCard(
                 text = product.name,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(end = 8.dp),
+                    .padding(end = 12.dp),
                 style = MaterialTheme.typography.bodyLarge,
                 color = nameColor,
                 maxLines = 2,
@@ -103,9 +96,11 @@ fun ProductCard(
                 }
             )
 
-            PfTag(
+            Text(
                 text = "$quantity ${product.unit}",
-                color = if (product.purchased) PfColors.TextTertiary else PfColors.TextSecondary
+                style = PfNumeric,
+                color = PfColors.TextSecondary,
+                maxLines = 1
             )
 
             Box(
@@ -116,23 +111,19 @@ fun ProductCard(
                     icon = PfIcons.More,
                     contentDescription = "Ações de ${product.name}",
                     onClick = { menuOpen = true },
+                    tint = PfColors.TextTertiary,
                     modifier = Modifier.testTag("more_${product.id}")
                 )
                 DropdownMenu(
                     expanded = menuOpen,
                     onDismissRequest = { menuOpen = false },
                     shape = RoundedCornerShape(PfRadius.Medium),
-                    containerColor = PfColors.SurfaceHigh,
-                    border = BorderStroke(1.dp, PfColors.HairlineStrong)
+                    containerColor = PfColors.Surface
                 ) {
                     DropdownMenuItem(
                         text = { Text("Editar", style = MaterialTheme.typography.bodyMedium) },
                         leadingIcon = {
-                            Icon(
-                                PfIcons.Edit,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
+                            Icon(PfIcons.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                         },
                         onClick = {
                             menuOpen = false
@@ -147,11 +138,7 @@ fun ProductCard(
                     DropdownMenuItem(
                         text = { Text("Excluir", style = MaterialTheme.typography.bodyMedium) },
                         leadingIcon = {
-                            Icon(
-                                PfIcons.Trash,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
+                            Icon(PfIcons.Trash, contentDescription = null, modifier = Modifier.size(18.dp))
                         },
                         onClick = {
                             menuOpen = false
@@ -166,5 +153,6 @@ fun ProductCard(
                 }
             }
         }
+        PfDivider(modifier = Modifier.padding(start = 48.dp))
     }
 }

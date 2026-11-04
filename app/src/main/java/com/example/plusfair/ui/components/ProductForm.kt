@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -123,16 +124,16 @@ fun ProductSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = PfRadius.Sheet, topEnd = PfRadius.Sheet),
-        containerColor = PfColors.SurfaceRaised,
+        containerColor = PfColors.Surface,
         contentColor = PfColors.TextPrimary,
         scrimColor = PfColors.Scrim,
         dragHandle = {
             Box(
                 modifier = Modifier
                     .padding(top = 10.dp, bottom = 2.dp)
-                    .size(width = 36.dp, height = 4.dp)
+                    .size(width = 32.dp, height = 4.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(PfColors.HairlineStrong)
+                    .background(PfColors.Outline)
             )
         }
     ) {
@@ -303,10 +304,9 @@ private fun UnitSelector(
         modifier = modifier
             .fillMaxWidth()
             .height(48.dp)
-            .clip(RoundedCornerShape(PfRadius.Medium))
-            .background(PfColors.SurfaceRaised)
-            .border(1.dp, PfColors.Hairline, RoundedCornerShape(PfRadius.Medium))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clip(RoundedCornerShape(PfRadius.Small))
+            .background(PfColors.SurfaceHigh)
+                        .clickable(enabled = enabled, onClick = onClick)
             .padding(start = 14.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -341,16 +341,16 @@ private fun QuantityStepper(
         if (next > 0) onQuantityChange(editableQuantity(next))
     }
 
-    val shape = RoundedCornerShape(PfRadius.Medium)
+    val shape = RoundedCornerShape(PfRadius.Small)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp)
             .clip(shape)
-            .background(PfColors.SurfaceRaised)
+            .background(PfColors.SurfaceHigh)
             .border(
-                width = if (isError) 1.5.dp else 1.dp,
-                color = if (isError) PfColors.Danger else PfColors.Hairline,
+                width = 1.5.dp,
+                color = if (isError) PfColors.Danger else Color.Transparent,
                 shape = shape
             ),
         verticalAlignment = Alignment.CenterVertically
@@ -406,8 +406,7 @@ fun UnitPickerDialog(
                 .fillMaxWidth()
                 .heightIn(max = 520.dp),
             shape = RoundedCornerShape(PfRadius.Large),
-            color = PfColors.SurfaceRaised,
-            border = BorderStroke(1.dp, PfColors.Hairline)
+            color = PfColors.Surface
         ) {
             Column(modifier = Modifier.padding(top = PfSpace.L)) {
                 Text(
@@ -459,7 +458,7 @@ private fun UnitRow(
             .fillMaxWidth()
             .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(PfRadius.Small))
-            .background(if (selected) PfColors.AccentContainer else PfColors.SurfaceRaised)
+            .background(if (selected) PfColors.AccentContainer else PfColors.Surface)
             .clickable { onUnitSelected(option) }
             .padding(horizontal = PfSpace.M),
         verticalAlignment = Alignment.CenterVertically
