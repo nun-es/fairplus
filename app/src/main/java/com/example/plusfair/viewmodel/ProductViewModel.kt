@@ -32,8 +32,8 @@ enum class ProductInputError {
 sealed interface ProductUiEvent {
     data object ProductAdded : ProductUiEvent
     data object ProductUpdated : ProductUiEvent
-    data object ProductDeleted : ProductUiEvent
-    data object AllProductsDeleted : ProductUiEvent
+    data class ProductDeleted(val product: Product) : ProductUiEvent
+    data class AllProductsDeleted(val products: List<Product>) : ProductUiEvent
     data class TripCompleted(
         val tripToPrepare: ShoppingTripWithItems?
     ) : ProductUiEvent
@@ -54,7 +54,7 @@ class ProductViewModel(
             history = history,
             isLoading = false
         )
-        }
+    }
         .catch {
             emit(
                 ProductUiState(
@@ -134,7 +134,7 @@ class ProductViewModel(
     fun deleteProduct(product: Product) {
         viewModelScope.launch {
             runCatching { repository.delete(product) }
-                .onSuccess { eventChannel.send(ProductUiEvent.ProductDeleted) }
+                .onSuccess { eventChannel.send(ProductUiEvent.ProductDeleted(product)) }
                 .onFailure {
                     eventChannel.send(
                         ProductUiEvent.Error("Não foi possível excluir o produto.")
@@ -143,10 +143,22 @@ class ProductViewModel(
         }
     }
 
+    fun restoreProducts(products: List<Product>) {
+        viewModelScope.launch {
+            runCatching { repository.insertAll(products) }
+                .onFailure {
+                    eventChannel.send(
+                        ProductUiEvent.Error("Não foi possível desfazer a exclusão.")
+                    )
+                }
+        }
+    }
+
     fun deleteAllProducts() {
+        val deleted = uiState.value.products
         viewModelScope.launch {
             runCatching { repository.deleteAll() }
-                .onSuccess { eventChannel.send(ProductUiEvent.AllProductsDeleted) }
+                .onSuccess { eventChannel.send(ProductUiEvent.AllProductsDeleted(deleted)) }
                 .onFailure {
                     eventChannel.send(
                         ProductUiEvent.Error("Não foi possível excluir todos os produtos.")
@@ -271,3 +283,11 @@ internal fun parseQuantity(value: String): Double? {
     val quantity = value.trim().replace(',', '.').toDoubleOrNull()
     return quantity?.takeIf { it.isFinite() && it > 0 }
 }
+
+/** Produtos já usados em feiras anteriores, do mais recente para o mais antigo, sem repetir nomes. */
+internal fun buildSuggestions(history: List<ShoppingTripWithItems>): List<ProductTemplate> =
+    history
+        .sortedByDescending { it.trip.completedAt }
+        .flatMap { it.orderedItems }
+        .distinctBy { it.name.trim().lowercase() }
+        .map { ProductTemplate(it.name.trim(), it.quantity, it.unit) }

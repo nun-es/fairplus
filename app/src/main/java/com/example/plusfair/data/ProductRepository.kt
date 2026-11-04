@@ -23,6 +23,10 @@ class ProductRepository(private val database: AppDatabase) {
         productDao.delete(product)
     }
 
+    suspend fun insertAll(products: List<Product>) {
+        productDao.insertAll(products)
+    }
+
     suspend fun deleteAll() {
         productDao.deleteAll()
     }
