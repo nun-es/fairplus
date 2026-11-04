@@ -1,14 +1,11 @@
 package com.example.plusfair.ui.designsystem
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +30,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -52,10 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
@@ -63,68 +57,35 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.window.Dialog
-import com.example.plusfair.ui.theme.LocalReduceMotion
+import com.example.plusfair.ui.theme.LocalPfPalette
 import com.example.plusfair.ui.theme.PfColors
-import com.example.plusfair.ui.theme.PfGradients
 import com.example.plusfair.ui.theme.PfMotion
-import com.example.plusfair.ui.theme.PfNumeric
 import com.example.plusfair.ui.theme.PfRadius
 import com.example.plusfair.ui.theme.PfSpace
 import com.example.plusfair.ui.theme.pfSpec
 
-// ───────────────────────── Superfícies ─────────────────────────
+// ───────────────────────── Estrutura ─────────────────────────
 
-/** Cartão base: superfície sólida com linha fina. Clicável quando recebe [onClick]. */
 @Composable
-fun PfCard(
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-    color: Color = PfColors.Surface,
-    brush: Brush? = null,
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(PfRadius.Medium),
-    borderColor: Color = PfColors.Hairline,
-    content: @Composable () -> Unit
-) {
-    val inner: @Composable () -> Unit = {
-        Box(
-            modifier = if (brush != null) Modifier.background(brush) else Modifier
-        ) { content() }
-    }
-    if (onClick != null) {
-        Surface(
-            onClick = onClick,
-            modifier = modifier,
-            shape = shape,
-            color = color,
-            border = BorderStroke(1.dp, borderColor),
-            content = inner
-        )
-    } else {
-        Surface(
-            modifier = modifier,
-            shape = shape,
-            color = color,
-            border = BorderStroke(1.dp, borderColor),
-            content = inner
-        )
-    }
+fun PfDivider(modifier: Modifier = Modifier) {
+    HorizontalDivider(modifier = modifier, thickness = 1.dp, color = PfColors.Divider)
 }
 
 // ───────────────────────── Botões ─────────────────────────
 
-enum class PfButtonStyle { Primary, Secondary, Ghost, Danger }
+enum class PfButtonStyle { Primary, Secondary, Text, Danger }
 
+/**
+ * Botão plano. Primary (acento sólido) só para a ação principal da tela;
+ * Text para o resto.
+ */
 @Composable
 fun PfButton(
     text: String,
@@ -136,41 +97,29 @@ fun PfButton(
     loading: Boolean = false,
     minHeight: Dp = 44.dp
 ) {
-    val colors = when (style) {
-        PfButtonStyle.Primary -> ButtonDefaults.buttonColors(
-            containerColor = PfColors.Accent,
-            contentColor = PfColors.OnAccent,
-            disabledContainerColor = PfColors.Accent.copy(alpha = 0.4f),
-            disabledContentColor = PfColors.OnAccent.copy(alpha = 0.7f)
-        )
-
-        PfButtonStyle.Secondary -> ButtonDefaults.buttonColors(
-            containerColor = PfColors.SurfaceHigh,
-            contentColor = PfColors.TextPrimary,
-            disabledContainerColor = PfColors.SurfaceHigh.copy(alpha = 0.5f),
-            disabledContentColor = PfColors.TextTertiary
-        )
-
-        PfButtonStyle.Ghost -> ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            contentColor = PfColors.TextSecondary,
-            disabledContainerColor = Color.Transparent,
-            disabledContentColor = PfColors.TextTertiary
-        )
-
-        PfButtonStyle.Danger -> ButtonDefaults.buttonColors(
-            containerColor = PfColors.Danger,
-            contentColor = PfColors.OnAccent,
-            disabledContainerColor = PfColors.Danger.copy(alpha = 0.4f),
-            disabledContentColor = PfColors.OnAccent.copy(alpha = 0.7f)
-        )
+    val container = when (style) {
+        PfButtonStyle.Primary -> PfColors.Accent
+        PfButtonStyle.Secondary -> PfColors.SurfaceHigh
+        PfButtonStyle.Text -> Color.Transparent
+        PfButtonStyle.Danger -> PfColors.Danger
+    }
+    val content = when (style) {
+        PfButtonStyle.Primary -> PfColors.OnAccent
+        PfButtonStyle.Secondary -> PfColors.TextPrimary
+        PfButtonStyle.Text -> PfColors.Accent
+        PfButtonStyle.Danger -> PfColors.OnAccent
     }
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = minHeight),
         enabled = enabled && !loading,
-        shape = RoundedCornerShape(PfRadius.Medium),
-        colors = colors,
+        shape = RoundedCornerShape(PfRadius.Small),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = container,
+            contentColor = content,
+            disabledContainerColor = container.copy(alpha = 0.4f),
+            disabledContentColor = content.copy(alpha = 0.6f)
+        ),
         elevation = null,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
     ) {
@@ -178,7 +127,7 @@ fun PfButton(
             CircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
-                color = spinnerColor(style)
+                color = content
             )
         } else {
             if (icon != null) {
@@ -188,12 +137,6 @@ fun PfButton(
             Text(text = text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
-}
-
-private fun spinnerColor(style: PfButtonStyle): Color = when (style) {
-    PfButtonStyle.Secondary -> PfColors.TextPrimary
-    PfButtonStyle.Ghost -> PfColors.TextSecondary
-    else -> PfColors.OnAccent
 }
 
 /** Botão de ícone com alvo de toque de 44dp e glifo de 20dp. */
@@ -220,9 +163,9 @@ fun PfIconButton(
     }
 }
 
-// ───────────────────────── Chips e etiquetas ─────────────────────────
+// ───────────────────────── Seleção ─────────────────────────
 
-/** Chip em pílula. O alvo de toque é 48dp; o visual tem 34dp. */
+/** Chip simples; alvo de toque de 48dp com visual de 32dp. */
 @Composable
 fun PfChip(
     label: String,
@@ -232,12 +175,8 @@ fun PfChip(
     enabled: Boolean = true
 ) {
     val container by animateColorAsState(
-        if (selected) PfColors.AccentContainer else PfColors.SurfaceRaised,
-        pfSpec(), label = "chipContainer"
-    )
-    val border by animateColorAsState(
-        if (selected) PfColors.Accent.copy(alpha = 0.6f) else PfColors.Hairline,
-        pfSpec(), label = "chipBorder"
+        if (selected) PfColors.AccentContainer else Color.Transparent,
+        pfSpec(PfMotion.Fast), label = "chipContainer"
     )
     Box(
         modifier = modifier.minimumInteractiveComponentSize(),
@@ -246,14 +185,14 @@ fun PfChip(
         Surface(
             onClick = onClick,
             enabled = enabled,
-            shape = CircleShape,
+            shape = RoundedCornerShape(PfRadius.Small),
             color = container,
-            border = BorderStroke(1.dp, border)
+            border = BorderStroke(1.dp, if (selected) PfColors.Accent else PfColors.Outline)
         ) {
             Box(
                 modifier = Modifier
-                    .heightIn(min = 34.dp)
-                    .padding(horizontal = 14.dp),
+                    .heightIn(min = 32.dp)
+                    .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -267,33 +206,7 @@ fun PfChip(
     }
 }
 
-/** Etiqueta compacta em fonte tabular, p. ex. "2,5 kg". */
-@Composable
-fun PfTag(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = PfColors.TextSecondary,
-    container: Color = PfColors.SurfaceHigh
-) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(container)
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-    ) {
-        Text(
-            text = text,
-            style = PfNumeric,
-            color = color,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-// ───────────────────────── Seleção ─────────────────────────
-
-/** Marcador circular com traço animado. Alvo de toque de 48dp. */
+/** Marcador circular (estilo lista de tarefas). Alvo de toque de 48dp. */
 @Composable
 fun PfCheck(
     checked: Boolean,
@@ -303,18 +216,12 @@ fun PfCheck(
 ) {
     val fill by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
-        animationSpec = pfSpec(),
+        animationSpec = pfSpec(PfMotion.Base),
         label = "checkFill"
     )
-    val pop by animateFloatAsState(
-        targetValue = if (checked) 1f else 0.94f,
-        animationSpec = if (LocalReduceMotion.current) {
-            pfSpec()
-        } else {
-            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
-        },
-        label = "checkPop"
-    )
+    val ring = PfColors.Outline
+    val accent = PfColors.Accent
+    val onAccent = PfColors.OnAccent
     val toggle = if (onCheckedChange != null) {
         Modifier.toggleable(
             value = checked,
@@ -334,37 +241,26 @@ fun PfCheck(
             .alpha(if (enabled) 1f else 0.4f),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.size(22.dp).scale(pop)) {
-            val strokeWidth = 1.75.dp.toPx()
-            val diameter = size.minDimension - strokeWidth
-            // anel
-            drawCircle(
-                color = PfColors.HairlineStrong,
-                radius = diameter / 2,
-                style = Stroke(width = strokeWidth)
-            )
-            // preenchimento
-            drawCircle(
-                brush = PfGradients.Accent,
-                radius = (diameter / 2) * fill,
-                alpha = fill
-            )
-            // traço do check
-            if (fill > 0.01f) {
+        Canvas(modifier = Modifier.size(22.dp)) {
+            val strokeWidth = 1.5.dp.toPx()
+            val radius = (size.minDimension - strokeWidth) / 2
+            drawCircle(color = ring, radius = radius, style = Stroke(width = strokeWidth))
+            if (fill > 0f) {
+                drawCircle(color = accent, radius = radius * fill)
                 val s = size.minDimension
                 val path = Path().apply {
-                    moveTo(s * 0.28f, s * 0.52f)
-                    lineTo(s * 0.43f, s * 0.67f)
-                    lineTo(s * 0.73f, s * 0.35f)
+                    moveTo(s * 0.29f, s * 0.52f)
+                    lineTo(s * 0.44f, s * 0.67f)
+                    lineTo(s * 0.72f, s * 0.36f)
                 }
                 val measure = PathMeasure().apply { setPath(path, false) }
                 val segment = Path()
                 measure.getSegment(0f, measure.length * fill, segment, true)
                 drawPath(
                     path = segment,
-                    color = PfColors.OnAccent,
+                    color = onAccent,
                     style = Stroke(
-                        width = 2.dp.toPx(),
+                        width = 1.8.dp.toPx(),
                         cap = StrokeCap.Round,
                         join = StrokeJoin.Round
                     )
@@ -377,55 +273,10 @@ fun PfCheck(
 // ───────────────────────── Progresso ─────────────────────────
 
 @Composable
-fun PfProgressRing(
-    progress: Float,
-    modifier: Modifier = Modifier,
-    size: Dp = 68.dp,
-    strokeWidth: Dp = 6.dp,
-    content: @Composable () -> Unit = {}
-) {
-    val animated by animateFloatAsState(
-        targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = pfSpec(500),
-        label = "ring"
-    )
-    Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.size(size)) {
-            val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
-            val inset = strokeWidth.toPx() / 2
-            val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
-            drawArc(
-                color = PfColors.SurfaceHigh,
-                startAngle = 0f,
-                sweepAngle = 360f,
-                useCenter = false,
-                topLeft = Offset(inset, inset),
-                size = arcSize,
-                style = stroke
-            )
-            if (animated > 0.001f) {
-                rotate(-90f) {
-                    drawArc(
-                        brush = PfGradients.AccentSweep,
-                        startAngle = 0f,
-                        sweepAngle = 360f * animated,
-                        useCenter = false,
-                        topLeft = Offset(inset, inset),
-                        size = arcSize,
-                        style = stroke
-                    )
-                }
-            }
-        }
-        content()
-    }
-}
-
-@Composable
 fun PfProgressBar(
     progress: Float,
     modifier: Modifier = Modifier,
-    height: Dp = 4.dp
+    height: Dp = 3.dp
 ) {
     val animated by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
@@ -445,7 +296,7 @@ fun PfProgressBar(
                     .fillMaxWidth(animated)
                     .height(height)
                     .clip(CircleShape)
-                    .background(PfGradients.Accent)
+                    .background(PfColors.Accent)
             )
         }
     }
@@ -453,10 +304,7 @@ fun PfProgressBar(
 
 // ───────────────────────── Campos ─────────────────────────
 
-/**
- * Campo de texto compacto (48dp) com rótulo acima. Borda acende no foco e
- * fica vermelha em erro.
- */
+/** Campo preenchido de 48dp; só ganha contorno no foco ou em erro. */
 @Composable
 fun PfTextField(
     value: String,
@@ -466,7 +314,6 @@ fun PfTextField(
     placeholder: String? = null,
     errorText: String? = null,
     enabled: Boolean = true,
-    readOnly: Boolean = false,
     textAlign: TextAlign = TextAlign.Start,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
@@ -481,10 +328,11 @@ fun PfTextField(
         when {
             isError -> PfColors.Danger
             focused -> PfColors.Accent
-            else -> PfColors.Hairline
+            else -> Color.Transparent
         },
         pfSpec(PfMotion.Fast), label = "fieldBorder"
     )
+    val shape = RoundedCornerShape(PfRadius.Small)
 
     Column(modifier = modifier) {
         if (label != null) {
@@ -492,7 +340,7 @@ fun PfTextField(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 color = PfColors.TextSecondary,
-                modifier = Modifier.padding(start = 2.dp, bottom = 6.dp)
+                modifier = Modifier.padding(bottom = 6.dp)
             )
         }
         BasicTextField(
@@ -500,30 +348,25 @@ fun PfTextField(
             onValueChange = onValueChange,
             modifier = fieldModifier.fillMaxWidth(),
             enabled = enabled,
-            readOnly = readOnly,
             singleLine = true,
             textStyle = textStyle.copy(color = PfColors.TextPrimary, textAlign = textAlign),
             cursorBrush = SolidColor(PfColors.Accent),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             interactionSource = interaction,
-            visualTransformation = VisualTransformation.None,
             decorationBox = { inner ->
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(height)
-                        .clip(RoundedCornerShape(PfRadius.Medium))
-                        .background(PfColors.SurfaceRaised)
-                        .border(
-                            width = if (focused || isError) 1.5.dp else 1.dp,
-                            color = borderColor,
-                            shape = RoundedCornerShape(PfRadius.Medium)
-                        )
+                        .clip(shape)
+                        .background(PfColors.SurfaceHigh)
+                        .border(1.5.dp, borderColor, shape)
                         .padding(horizontal = 14.dp),
-                    contentAlignment = when (textAlign) {
-                        TextAlign.Center -> Alignment.Center
-                        else -> Alignment.CenterStart
+                    contentAlignment = if (textAlign == TextAlign.Center) {
+                        Alignment.Center
+                    } else {
+                        Alignment.CenterStart
                     }
                 ) {
                     if (value.isEmpty() && placeholder != null) {
@@ -543,14 +386,15 @@ fun PfTextField(
                 text = errorText,
                 style = MaterialTheme.typography.labelMedium,
                 color = PfColors.Danger,
-                modifier = Modifier.padding(start = 2.dp, top = 6.dp)
+                modifier = Modifier.padding(top = 6.dp)
             )
         }
     }
 }
 
-// ───────────────────────── Estrutura de tela ─────────────────────────
+// ───────────────────────── Texto estrutural ─────────────────────────
 
+/** Cabeçalho de seção: texto discreto em caixa normal, sem decoração. */
 @Composable
 fun PfSectionHeader(
     title: String,
@@ -561,31 +405,22 @@ fun PfSectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 32.dp),
+            .heightIn(min = 36.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = title.uppercase(),
-            style = MaterialTheme.typography.labelMedium,
-            color = PfColors.TextSecondary,
-            letterSpacing = 0.08.em
+            text = if (count != null) "$title · $count" else title,
+            style = MaterialTheme.typography.labelLarge,
+            color = PfColors.TextSecondary
         )
-        if (count != null) {
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = count.toString(),
-                style = PfNumeric,
-                color = PfColors.TextTertiary
-            )
-        }
         Spacer(Modifier.weight(1f))
         trailing()
     }
 }
 
+/** Estado vazio: só texto e, se houver, ações. Sem ilustração decorativa. */
 @Composable
 fun PfEmptyState(
-    icon: ImageVector,
     title: String,
     message: String,
     modifier: Modifier = Modifier,
@@ -594,28 +429,13 @@ fun PfEmptyState(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = PfSpace.XL, vertical = PfSpace.XXL),
+            .padding(horizontal = PfSpace.XL, vertical = PfSpace.XL),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(PfSpace.S)
+        verticalArrangement = Arrangement.spacedBy(PfSpace.XS)
     ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(RoundedCornerShape(PfRadius.Large))
-                .background(PfColors.AccentContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(26.dp),
-                tint = PfColors.Accent
-            )
-        }
-        Spacer(Modifier.height(PfSpace.XS))
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = PfColors.TextPrimary,
             textAlign = TextAlign.Center
         )
@@ -625,14 +445,14 @@ fun PfEmptyState(
             color = PfColors.TextSecondary,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.height(PfSpace.S))
+        Spacer(Modifier.height(PfSpace.M))
         actions()
     }
 }
 
 // ───────────────────────── Feedback ─────────────────────────
 
-/** Diálogo de confirmação no padrão visual do app. */
+/** Diálogo de confirmação, plano e sem contorno. */
 @Composable
 fun PfAlertDialog(
     onDismissRequest: () -> Unit,
@@ -646,11 +466,10 @@ fun PfAlertDialog(
         Surface(
             modifier = modifier.fillMaxWidth(),
             shape = RoundedCornerShape(PfRadius.Large),
-            color = PfColors.SurfaceRaised,
-            border = BorderStroke(1.dp, PfColors.Hairline)
+            color = PfColors.Surface
         ) {
             Column(
-                modifier = Modifier.padding(PfSpace.L),
+                modifier = Modifier.padding(start = PfSpace.XL, end = PfSpace.L, top = PfSpace.XL, bottom = PfSpace.M),
                 verticalArrangement = Arrangement.spacedBy(PfSpace.M)
             ) {
                 Text(
@@ -666,7 +485,7 @@ fun PfAlertDialog(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(PfSpace.S, Alignment.End),
+                    horizontalArrangement = Arrangement.spacedBy(PfSpace.XS, Alignment.End),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     dismissButton()
@@ -685,30 +504,11 @@ fun PfSnackbarHost(
     SnackbarHost(hostState = state, modifier = modifier) { data: SnackbarData ->
         Snackbar(
             snackbarData = data,
-            shape = RoundedCornerShape(PfRadius.Medium),
-            containerColor = PfColors.SurfaceHigh,
-            contentColor = PfColors.TextPrimary,
-            actionColor = PfColors.Accent,
+            shape = RoundedCornerShape(PfRadius.Small),
+            containerColor = PfColors.TextPrimary,
+            contentColor = PfColors.Background,
+            actionColor = if (LocalPfPalette.current.isDark) PfColors.OnAccent else PfColors.AccentContainer,
             modifier = Modifier.padding(horizontal = PfSpace.M, vertical = PfSpace.XS)
-        )
-    }
-}
-
-/** Logotipo: quadrado arredondado com gradiente e um "+". */
-@Composable
-fun PfLogoMark(modifier: Modifier = Modifier, size: Dp = 28.dp) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(size * 0.3f))
-            .background(PfGradients.Accent),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = PfIcons.Plus,
-            contentDescription = null,
-            modifier = Modifier.size(size * 0.64f),
-            tint = PfColors.OnAccent
         )
     }
 }
