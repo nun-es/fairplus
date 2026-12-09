@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.plusfair"
+    namespace = "dev.igornunes.minhafeira"
 
     compileSdk {
         version = release(36) {
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.plusfair"
+        applicationId = "dev.igornunes.minhafeira"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

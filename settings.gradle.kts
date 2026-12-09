@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Plus Fair"
+rootProject.name = "Minha Feira"
 include(":app")
  
